@@ -7,8 +7,8 @@ Detects terminal capabilities and size.
 The functions here answer three questions the renderer and prompts need: how
 wide is the terminal, is standard output (or input) an interactive TTY, and how
 much color can be emitted. Behaviour honours the widely supported environment
-variables ``NO_COLOR``, ``CLICOLOR_FORCE`` and ``COLORTERM``, plus the test-only
-override ``SPARCLI_NO_TTY``.
+variables ``NO_COLOR``, ``CLICOLOR_FORCE``, ``COLORTERM`` and ``TERM=dumb``,
+plus the test-only override ``SPARCLI_NO_TTY``.
 """
 
 from __future__ import annotations
@@ -24,6 +24,8 @@ DEFAULT_HEIGHT = 24
 _NO_COLOR = "NO_COLOR"
 _CLICOLOR_FORCE = "CLICOLOR_FORCE"
 _COLORTERM = "COLORTERM"
+_TERM = "TERM"
+_DUMB_TERMINAL = "dumb"
 _NO_TTY_OVERRIDE = "SPARCLI_NO_TTY"
 
 #: Width standing for "no limit at all": widgets lay out at their natural
@@ -111,13 +113,14 @@ def color_support() -> ColorSupport:
     Returns
     -------
     ColorSupport
-        ``NONE`` when color is disabled (``NO_COLOR`` or a non-TTY without
-        ``CLICOLOR_FORCE``), ``TRUECOLOR`` when ``COLORTERM`` advertises 24-bit
-        color, otherwise ``ANSI16``.
+        ``NONE`` when color is disabled (a non-empty ``NO_COLOR``, or a non-TTY
+        or ``TERM=dumb`` without ``CLICOLOR_FORCE``), ``TRUECOLOR`` when
+        ``COLORTERM`` advertises 24-bit color, otherwise ``ANSI16``.
     """
-    if _NO_COLOR in os.environ:
+    if os.environ.get(_NO_COLOR):
         return ColorSupport.NONE
-    if not _env_enabled(_CLICOLOR_FORCE) and not is_output_tty():
+    is_capable = is_output_tty() and os.environ.get(_TERM) != _DUMB_TERMINAL
+    if not _env_enabled(_CLICOLOR_FORCE) and not is_capable:
         return ColorSupport.NONE
     if _colorterm_truecolor():
         return ColorSupport.TRUECOLOR

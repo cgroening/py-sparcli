@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- An empty `NO_COLOR` counts as unset, as [no-color.org](https://no-color.org) specifies. Any other value still disables color. Mirrors the Rust port.
+- `TERM=dumb` disables color unless `CLICOLOR_FORCE` is set. Mirrors the Rust port.
+
 ## [0.5.0] – 2026-11-06
 
 ### Added

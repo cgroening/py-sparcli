@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+import io
+from typing import TYPE_CHECKING, override
 
 from conftest import render_to_string
 
@@ -322,6 +323,14 @@ class TestMarkup:
         assert capsys.readouterr().out == "hi\n\n"
 
 
+class FakeTerminal(io.StringIO):
+    """Stands in for a standard output attached to a terminal."""
+
+    @override
+    def isatty(self) -> bool:
+        return True
+
+
 class TestTerminalColorSupport:
     @staticmethod
     def _clear_env(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -329,6 +338,7 @@ class TestTerminalColorSupport:
             "NO_COLOR",
             "CLICOLOR_FORCE",
             "COLORTERM",
+            "TERM",
             "SPARCLI_NO_TTY",
         ):
             monkeypatch.delenv(key, raising=False)
@@ -341,6 +351,24 @@ class TestTerminalColorSupport:
         monkeypatch.setenv("CLICOLOR_FORCE", "1")
         monkeypatch.setenv("COLORTERM", "truecolor")
         assert color_support() is ColorSupport.NONE
+
+    def test_empty_no_color_counts_as_unset(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        self._clear_env(monkeypatch)
+        monkeypatch.setattr("sys.stdout", FakeTerminal())
+        monkeypatch.setenv("NO_COLOR", "")
+        assert color_support() is ColorSupport.ANSI16
+
+    def test_dumb_terminal_gets_no_color_unless_forced(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        self._clear_env(monkeypatch)
+        monkeypatch.setattr("sys.stdout", FakeTerminal())
+        monkeypatch.setenv("TERM", "dumb")
+        assert color_support() is ColorSupport.NONE
+        monkeypatch.setenv("CLICOLOR_FORCE", "1")
+        assert color_support() is ColorSupport.ANSI16
 
     def test_clicolor_force_with_truecolor(
         self, monkeypatch: pytest.MonkeyPatch

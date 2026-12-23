@@ -240,7 +240,8 @@ The `prompts.py` example needs an interactive terminal; run without one it print
 
 sparcli honors the common terminal environment variables:
 
-- `NO_COLOR` disables all color: styled spans are written as plain text with no escape codes.
+- `NO_COLOR` disables all color: styled spans are written as plain text with no escape codes. An empty value counts as unset.
+- `TERM=dumb` disables color unless `CLICOLOR_FORCE` is set.
 - `CLICOLOR_FORCE` forces color even when output is not a terminal.
 - `SPARCLI_NO_TTY` forces "no terminal" behavior, used for deterministic captures and tests.
 

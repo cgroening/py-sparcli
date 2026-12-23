@@ -107,7 +107,8 @@ The dependency direction is strictly one-way: `output` and `input` depend on `co
 
 sparcli honors the common terminal environment variables plus one test override:
 
-- `NO_COLOR` disables all color output.
+- `NO_COLOR` disables all color output; an empty value counts as unset.
+- `TERM=dumb` disables color unless `CLICOLOR_FORCE` is set.
 - `CLICOLOR_FORCE` forces color even when output is not a terminal.
 - `SPARCLI_NO_TTY` forces "no terminal" behavior; used to produce deterministic captures and to exercise the non-interactive paths in tests.
 

@@ -110,7 +110,7 @@ pip-audit .
 
 ## Environment variables
 
-`NO_COLOR` (disables color), `CLICOLOR_FORCE` (forces color), `COLORTERM` (truecolor/24bit → TrueColor), `SPARCLI_NO_TTY` (test override, non-TTY).
+`NO_COLOR` (disables color; empty counts as unset), `CLICOLOR_FORCE` (forces color), `TERM=dumb` (disables color unless forced), `COLORTERM` (truecolor/24bit → TrueColor), `SPARCLI_NO_TTY` (test override, non-TTY).
 
 ## Docs / maintenance
 
